@@ -3,13 +3,13 @@ import random
 from gridworld_random_env import GridWorldRandomEnv
 import math
 
-side= 10  #修改模型
+side= 3  #修改模型
 random_start  = True  #是否随机起点
 boundary_punish=-1  #边界惩罚
-gamma=0.9      #衰减因子
-eps=0.3         #初始eps
-episode_num=500    #采样次数
-max_steps=250    #最大步数
+gamma=0.99      #衰减因子
+eps=1         #初始eps
+episode_num=50000   #采样次数
+max_steps=100    #最大步数
 random.seed(0)      #种子
 env = GridWorldRandomEnv(   #创建模型
     side=side,
@@ -76,14 +76,20 @@ def mc_sample(episode_num,policy,mode):
     return action_value,run_count
 #策略更新
 policy=start_policy.copy()
-for i in range(10):
+for i in range(100000):
     Q,run_count = mc_sample(episode_num,policy,'first')
     new_policy = {s: int(np.argmax(Q[s])) for s in range(side*side-1)}
-    eps = max(0.05, eps * 0.8)
+    eps = max(0.05, eps * 0.99)
     if new_policy == policy:
         break
     policy = new_policy
 
+print("\n每个状态 s 的 Q 值表 (5 个动作):")
+for s in range(side * side - 1):
+    q_values = [f"{Q[s][a]:.8f}" if Q[s][a] != -math.inf else "-inf" for a in range(5)]
+    print(f"s={s}: {q_values}")
+
+'''
 arrows = ["↑", "→", "↓", "←", "·"]      #涉及直观的策略
 for i in range(side):
     for j in range(side):
@@ -142,7 +148,6 @@ def success_rate(env, policy, n_states, max_steps=200):     #用确定greedy策�
 
 print(f"success_rate={success_rate(env, policy, n_states):.1%}")
 
-
-
+'''
 
 
