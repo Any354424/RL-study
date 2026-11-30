@@ -3,7 +3,7 @@ import gymnasium as gym
 from gymnasium import spaces
 
 class GridWorldRandomEnv(gym.Env):
-    """3x3 网格：s7 是陷阱，s9 是终点。
+    """示例：3x3 网格：s7是陷阱，s9是终点。
     s1 s2 s3
     s4 s5 s6
     s7 s8 s9
