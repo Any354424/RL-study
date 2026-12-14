@@ -1,7 +1,9 @@
 import random
+from time import perf_counter
 import numpy as np
 import gymnasium as gym
 from gridworld_random_env import GridWorldRandomEnv
+
 class TabularQ:     #定义Q表格
     def __init__(self, n_states, n_actions, lr=0.1, gamma=0.99,
                  epsilon=1.0, epsilon_min=0.05, epsilon_decay=0.995):
@@ -24,13 +26,19 @@ class TabularQ:     #定义Q表格
     def decay_epsilon(self):    #减小探索性，增加最优性
         self.epsilon = max(self.epsilon_min, self.epsilon * self.epsilon_decay)
 
-def main():
+
+def main(episodes=5000, seed=0, on_episode_end=None):
+    """训练后返回 Q 表、评估成功率、每回合步数和训练秒数。
+
+    可选的 on_episode_end(episode, steps) 接收从 1 开始的回合号和本回合步数。
+    """
+    if episodes < 1:
+        raise ValueError("episodes 必须大于 0")
     side = 3  # 修改模型
     random_start = True  # 是否随机起点
     boundary_punish = -1  # 边界惩罚
     max_steps = 100  # 最大步数
-    episode_n = 5000    #迭代步数
-    random.seed(0)  # 种子
+    random.seed(seed)  # 种子
 
     env = GridWorldRandomEnv(  # 创建模型
         side=side,
@@ -38,36 +46,54 @@ def main():
         traps={4: -1},
         max_steps=max_steps,
         random_start=random_start)
-    env.reset(seed=0)
+    env.reset(seed=seed)
 
     n_states = env.observation_space.n
     n_actions = env.action_space.n
     agent = TabularQ(n_states, n_actions)   #创建q表格
 
-    for episode in range(episode_n):
+    episode_steps = []
+    train_start = perf_counter()
+    for episode in range(1, episodes + 1):
+        steps = 0
         state, _ = env.reset()
         done = False
         while not done:
             action = agent.action(state)    #eps-greedy选动作
             next_state, reward, terminated, truncated, _ = env.step(action)   #走一步
+            steps += 1
             done = terminated or truncated  #判断是否结束
             agent.update(state, action, reward, next_state, terminated) #更新q表
             state = next_state  #更新状态
         agent.decay_epsilon()   #减小探索率
+        episode_steps.append(steps)
+        if on_episode_end is not None:
+            on_episode_end(episode, steps)
+    train_seconds = perf_counter() - train_start
 
-    wins = 0    #成功次数
+
+    q_table = agent.Q
+
+    wins = 0
     for _ in range(100):
         state, _ = env.reset()
-        done = False
-        while not done:
-            action = int(np.argmax(agent.Q[state]))     #选最大动作
-            state, reward, terminated, truncated, _ = env.step(action)  #走最优动作
-            done = terminated or truncated
-        wins += int(reward > 0)     #如果得到了正数奖励（环境里只有终点）
+        while True:
+            action = int(q_table[state].argmax())
+            state, _, terminated, truncated, _ = env.step(action)
+            if terminated or truncated:
+                wins += int(terminated)
+                break
+    env.close()
 
-    print("success rate:", wins / 100)
-    print(agent.Q)
+    return {
+        "q_table": q_table,
+        "success_rate": wins / 100,
+        "episode_steps": episode_steps,
+        "train_seconds": train_seconds,
+    }
 
 
 if __name__ == "__main__":
-    main()
+    result = main()
+    print("success rate:", result["success_rate"])
+    print(result["q_table"])
