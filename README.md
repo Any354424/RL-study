@@ -23,7 +23,7 @@
   - 价值学习系列：`DQN`、`Double DQN`、`Dueling DQN`
   - 策略梯度与 Actor-Critic 系列：`REINFORCE`、`QAC (AC)`、`A2C`、`TRPO`（共轭梯度 + KL 线性搜索）、`PPO-Clip`（GAE + 重要性采样 + 截断）
 - **表格型实验与环境封装（`gridworld/` & `gym_gridworld/`）**
-  - 自定义 Gymnasium 环境封装、值迭代 / 策略迭代、MC Basic / MC $\varepsilon$-greedy、Tabular Q-learning 与 DQN 误差热力图对比
+  - 自定义 Gymnasium 环境封装、值迭代 / 策略迭代、MC Basic / MC $`\varepsilon`$-greedy、Tabular Q-learning 与 DQN 误差热力图对比
 - **MuJoCo 物理仿真准备（`external/`）**
   - 下载并初步了解全身肌肉骨骼模型 `MS-Human-700`
 
@@ -42,13 +42,13 @@
 | 文件 | 算法类型 | 核心机制与实现要点 |
 | --- | :---: | --- |
 | [`basic_RL_algorithm/DQN.py`](basic_RL_algorithm/DQN.py) | Off-policy 价值学习 | 经验回放池（Replay Buffer）打破时序相关性 + 延迟更新目标网络（Target Network）稳定自举目标 |
-| [`basic_RL_algorithm/DoubleDQN.py`](basic_RL_algorithm/DoubleDQN.py) | Off-policy 价值学习 | 在线网络选动作 $\arg\max$、目标网络估价值，解耦动作选择与评估以缓解最大化高估偏差 |
-| [`basic_RL_algorithm/DuelingDQN.py`](basic_RL_algorithm/DuelingDQN.py) | Off-policy 价值学习 | 网络末端拆分为状态价值 $V(s)$ 与优势函数 $A(s,a)$ 双分支，通过减去动作优势均值解决可辨识性问题 |
-| [`basic_RL_algorithm/Reinforce.py`](basic_RL_algorithm/Reinforce.py) | On-policy 策略梯度 | 采样完整回合轨迹，用蒙特卡洛折扣回报 $G_t$ 作为策略梯度 $\nabla_\theta \log \pi_\theta(a\mid s)$ 的权重 |
-| [`basic_RL_algorithm/AC.py`](basic_RL_algorithm/AC.py) | On-policy Actor-Critic | 引入 Critic 拟合动作价值 $Q(s,a)$，用单步 SARSA 式 TD 目标更新 Critic，替代蒙特卡洛回报 |
-| [`basic_RL_algorithm/A2C.py`](basic_RL_algorithm/A2C.py) | On-policy Actor-Critic | Critic 仅拟合状态价值 $V(s)$，以 TD 误差 $\delta_t = r + \gamma V(s') - V(s)$ 作为优势估计，降低策略梯度方差 |
+| [`basic_RL_algorithm/DoubleDQN.py`](basic_RL_algorithm/DoubleDQN.py) | Off-policy 价值学习 | 在线网络选动作 $`\arg\max`$、目标网络估价值，解耦动作选择与评估以缓解最大化高估偏差 |
+| [`basic_RL_algorithm/DuelingDQN.py`](basic_RL_algorithm/DuelingDQN.py) | Off-policy 价值学习 | 网络末端拆分为状态价值 $`V(s)`$ 与优势函数 $`A(s,a)`$ 双分支，通过减去动作优势均值解决可辨识性问题 |
+| [`basic_RL_algorithm/Reinforce.py`](basic_RL_algorithm/Reinforce.py) | On-policy 策略梯度 | 采样完整回合轨迹，用蒙特卡洛折扣回报 $`G_t`$ 作为策略梯度 $`\nabla_{\theta} \log \pi_{\theta}(a\mid s)`$ 的权重 |
+| [`basic_RL_algorithm/AC.py`](basic_RL_algorithm/AC.py) | On-policy Actor-Critic | 引入 Critic 拟合动作价值 $`Q(s,a)`$，用单步 SARSA 式 TD 目标更新 Critic，替代蒙特卡洛回报 |
+| [`basic_RL_algorithm/A2C.py`](basic_RL_algorithm/A2C.py) | On-policy Actor-Critic | Critic 仅拟合状态价值 $`V(s)`$，以 TD 误差 $`\delta_t = r + \gamma V(s') - V(s)`$ 作为优势估计，降低策略梯度方差 |
 | [`basic_RL_algorithm/TRPO.py`](basic_RL_algorithm/TRPO.py) | On-policy 信任域策略 | 引入 GAE 广义优势估计；用 Fisher 矩阵海森向量积（HVP）+ 共轭梯度求更新方向，配合 KL 散度硬约束回溯线搜索 |
-| [`basic_RL_algorithm/PPO.py`](basic_RL_algorithm/PPO.py) | On-policy 近端策略优化 | 一阶 Adam 优化 + GAE 优势估计 + 重要性采样多轮复用轨迹 + Ratio Clip $[1-\epsilon, 1+\epsilon]$ 限制更新步幅 |
+| [`basic_RL_algorithm/PPO.py`](basic_RL_algorithm/PPO.py) | On-policy 近端策略优化 | 一阶 Adam 优化 + GAE 优势估计 + 重要性采样多轮复用轨迹 + Ratio Clip $`[1-\epsilon, 1+\epsilon]`$ 限制更新步幅 |
 
 ### 2. 网格世界与早期探索代码顺序（`gridworld/` & `gym_gridworld/`）
 
@@ -66,9 +66,9 @@
 | 10 | [`gym_gridworld/gridworld_random_env.py`](gym_gridworld/gridworld_random_env.py) | 扩展支持随机起点、可配置陷阱与步数上限的网格世界环境 |
 | 11 | [`gym_gridworld/PPO_gridworld.py`](gym_gridworld/PPO_gridworld.py) | 在自定义网格世界上训练 PPO 并可视化各格动作概率与状态价值 |
 | 12 | [`gym_gridworld/MC_basic.py`](gym_gridworld/MC_basic.py) | 实现基础 Exploring Starts 蒙特卡洛策略学习 |
-| 13 | [`gym_gridworld/MC_eps.py`](gym_gridworld/MC_eps.py) | 实现基于 $\varepsilon$-greedy 探索的 On-policy 蒙特卡洛方法 |
+| 13 | [`gym_gridworld/MC_eps.py`](gym_gridworld/MC_eps.py) | 实现基于 $`\varepsilon`$-greedy 探索的 On-policy 蒙特卡洛方法 |
 | 14 | [`gym_gridworld/Qlearning_table.py`](gym_gridworld/Qlearning_table.py) | 实现表格型 Off-policy Q-learning 算法并统计成功率与步数 |
-| 15 | [`gym_gridworld/compare.py`](gym_gridworld/compare.py) | 对比不同训练轮数下 Tabular Q-learning 与 DQN 的 $\lvert Q - Q^* \rvert$ 误差热力图 |
+| 15 | [`gym_gridworld/compare.py`](gym_gridworld/compare.py) | 对比不同训练轮数下 Tabular Q-learning 与 DQN 的 $`\lvert Q - Q^{\ast} \rvert`$ 误差热力图 |
 
 ### 3. 理论学习笔记目录（`study note/`）
 
@@ -119,7 +119,7 @@ $python = '.\.venv\Scripts\python.exe'
 
 ![随机走一千次找到的路](image/随机走一千次找到的路.png)
 
-最后多次测试，得到的结果都是 `0.729`，于是我认定找到了最优路径。数字很好解释，按照这个路径，前三步没有撞墙也没有踩陷阱，reward 都是 0。第 4 步到终点拿到 `+1`。按笔记里写的，第几步拿到 reward，折扣指数就是步数减一。这里 $\gamma = 0.9$，所以：
+最后多次测试，得到的结果都是 `0.729`，于是我认定找到了最优路径。数字很好解释，按照这个路径，前三步没有撞墙也没有踩陷阱，reward 都是 0。第 4 步到终点拿到 `+1`。按笔记里写的，第几步拿到 reward，折扣指数就是步数减一。这里 $`\gamma = 0.9`$，所以：
 
 ```math
 G_0 = 0 + \gamma \cdot 0 + \gamma^2 \cdot 0 + \gamma^3 \cdot 1 = 0.9^3 = 0.729
@@ -131,13 +131,13 @@ G_0 = 0 + \gamma \cdot 0 + \gamma^2 \cdot 0 + \gamma^3 \cdot 1 = 0.9^3 = 0.729
 
 ![值迭代跑出来的值](image/值迭代跑出来的值.png)
 
-之前的随机采样一到 `s9` 就会 `break`，值迭代和之后的策略迭代到了 `s9` 还可以一直选不动，每步拿 `+1`，直到每个 state value 收敛才会终止循环。在不断的 $\gamma$ 乘算下，算出来就是：
+之前的随机采样一到 `s9` 就会 `break`，值迭代和之后的策略迭代到了 `s9` 还可以一直选不动，每步拿 `+1`，直到每个 state value 收敛才会终止循环。在不断的 $`\gamma`$ 乘算下，算出来就是：
 
 ```math
 v_*(s_1) = \gamma^3 + \gamma^4 + \gamma^5 + \cdots = \frac{\gamma^3}{1-\gamma} = 7.29
 ```
 
-这个值也和第一章笔记里面 7.1 Discounted return 的结论一致（如果不设置终止，需要引入 $\gamma$），相比随机采样的 `0.729`，差的那个 10 倍就是这里的 $1/(1-\gamma)$。
+这个值也和第一章笔记里面 7.1 Discounted return 的结论一致（如果不设置终止，需要引入 $`\gamma`$），相比随机采样的 `0.729`，差的那个 10 倍就是这里的 $`1/(1-\gamma)`$。
 
 ### 策略迭代 `policy_iteration`
 
@@ -198,4 +198,4 @@ v_*(s_1) = \gamma^3 + \gamma^4 + \gamma^5 + \cdots = \frac{\gamma^3}{1-\gamma} =
 
 `seed=0` 下从 8 个起点出发都能正常到达终点（代价是远离终点的左上角三格还未完全收敛到精确状态价值，但 `s8` 的策略和状态价值都恢复了正常）。
 
-在后续手写 `MC_eps`、`DQN` 直至 `TRPO` 和 `PPO` 的过程中，也更加直观地体会到了折扣因子 $\gamma$、探索率 $\varepsilon$ 衰减、经验回放打乱相关性、以及重要性采样配合 Clip 约束步幅在打破这种训练不稳定循环中的具体作用。
+在后续手写 `MC_eps`、`DQN` 直至 `TRPO` 和 `PPO` 的过程中，也更加直观地体会到了折扣因子 $`\gamma`$、探索率 $`\varepsilon`$ 衰减、经验回放打乱相关性、以及重要性采样配合 Clip 约束步幅在打破这种训练不稳定循环中的具体作用。
